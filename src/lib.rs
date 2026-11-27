@@ -21,6 +21,28 @@ pub struct DeviceInfo {
     pub service_data: BTreeMap<Uuid, Vec<u8>>,
     pub completed: bool,
 }
+
+#[derive(Debug, Clone)]
+pub struct AdapterInfo {
+    pub address: String,
+    pub address_type: String,
+    pub alias: String,
+    pub modalias: Option<bluer::Modalias>,
+
+    pub powered: bool,
+    pub discoverable: bool,
+    pub pairable: bool,
+
+    pub uuids: Vec<String>,
+
+    pub active_advertising_instances: u8,
+    pub supported_advertising_instances: u8,
+    pub supported_advertising_system_includes: std::collections::BTreeSet<bluer::adv::Feature>,
+    pub supported_advertising_capabilities: Option<bluer::adv::Capabilities>,
+    pub supported_advertising_features: Option<std::collections::BTreeSet<bluer::adv::PlatformFeature>>,
+    pub completed: bool,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 enum ResponseKind {
     Status,

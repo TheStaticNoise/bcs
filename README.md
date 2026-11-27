@@ -10,5 +10,8 @@ Daemon manages connections, autoconnects to specified devices, and does much mor
 its a clean separation of responsibilities because making bcs a single monolythic app
 would be a terrible idea
 ### the CLI
-The cli connects to the daemon, and allows you to issue commands to it
-
+The cli connects to the daemon, and allows you to issue commands to it, 
+the cli, in fact, is not a dumb terminal, it allows adding aliases and routines
+(for example, you'll be able to make routines which disconnects from every device)
+### License
+MIT
