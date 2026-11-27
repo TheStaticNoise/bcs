@@ -53,14 +53,14 @@ async fn list_adapters(session: bluer::Session) -> bluer::Result<Vec<String>> {
 }
 
 async fn get_default(session: &bluer::Session) -> bluer::Result<Adapter> {
-    Ok(session.default_adapter().await?)
+    session.default_adapter().await
 }
 
 #[tokio::main]
 async fn main() -> bluer::Result<()> {
     println!("bcsd - todo: everything");
 
-    let session = bluer::Session::new().await?;
+    let session = bluer::Session::new().await.expect("No session available!");
     let mut current_wrapped = get_default(&session).await;
     let mut has_default = false;
     if current_wrapped.is_err() {
@@ -71,17 +71,29 @@ async fn main() -> bluer::Result<()> {
     let mut current: &Adapter = current_wrapped.as_mut().unwrap();
 
     if has_default {
-        let res = current.set_powered(true).await); 
-        if (res.is_err() {
+        let res = current.set_powered(true).await; 
+        if res.is_err() {
             let mut retries = 0;
-            while (retries < 3) {
-                retries++;
+
+            while retries < 3 {
+                match current.set_powered(true).await {
+                    Ok(()) => break,
+                    Err(e) => {
+                        retries += 1;
+                        eprintln!("Failed to power adapter: {e}");
+
+                        if retries == 3 {
+                            return Err(e);
+                        }
+                    }
+                }
             }
-            println("Cannot power default adapter!\n");
-            Err();
         };
         println!("Default adapter: {}", current.name());
-        let adapters = list_adapters(session);
+        let adapters = list_adapters(session).await.unwrap();
+        for adapter in adapters {
+            println!("Adapter name:{}", adapter);
+        }
     }
-    Ok(())
+    return Ok(())
 }
